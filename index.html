@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>打熱狗 · MEDFLOW 展示版</title>
+<link rel="stylesheet" href="app.css">
+<style>
+  html, body { background: #f9e4c5 !important; }
+  main { padding-top: 24px; }
+  /* 與 MEDFLOW 遊戲首頁一致的暖色按鈕與角色舞台 */
+  body { background: #f9e4c5; color: #53352c; }
+  .embedded-module body { background: #fff9ed; }
+  main { max-width: 980px; }
+  .gbtn { cursor: pointer; border: 2px solid #d2a778; border-radius: 19px; background: linear-gradient(#fffdf1, #ffebc8); color: #53352c;
+          font: inherit; font-weight: 800; padding: 10px 14px; box-shadow: 0 5px 0 #bd8d60; transition: transform .12s; }
+  .gbtn:hover { filter: brightness(1.04); transform: translateY(-2px); }
+  .gbtn:active { transform: translateY(3px); box-shadow: none; }
+  .gbtn:focus-visible { outline: 3px solid #186cb2; outline-offset: 3px; }
+  .gbtn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+  .topbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+  .topbar select { flex: 1; min-width: 180px; padding: 9px 10px; border: 2px solid #d2a778; border-radius: 14px; background: #fffdf1; font: inherit; font-weight: 700; color: #53352c; }
+  .pill { background: #fff1dc; border: 2px solid #d2a778; border-radius: 999px; padding: 7px 14px; font-weight: 800; white-space: nowrap; }
+  .pill b { color: #c2410c; font-size: 1.1em; }
+  .stage { background: radial-gradient(circle at 50% 35%, #fffaf0 0%, #fbe3bd 100%); border: 3px solid #d2a778; border-radius: 28px;
+           padding: 14px 16px 18px; position: relative; overflow: hidden; }
+  .stage.shake { animation: shake .22s linear; }
+  @keyframes shake { 0%,100% { transform: translate(0,0) } 25% { transform: translate(-5px,3px) } 50% { transform: translate(5px,-3px) } 75% { transform: translate(-3px,-2px) } }
+  .bars { display: grid; gap: 6px; margin-bottom: 8px; }
+  .bar-line { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 13px; }
+  .bar-line span:first-child { width: 84px; }
+  .track { flex: 1; height: 12px; border-radius: 999px; background: rgba(120,80,40,.18); overflow: hidden; }
+  .fill { height: 100%; border-radius: 999px; transition: width .15s ease-out; }
+  .fill.hp { background: linear-gradient(90deg, #ef4444, #f97316); }
+  .fill.rage { background: linear-gradient(90deg, #f59e0b, #ef4444); }
+  .fill.rage.full { animation: glow .6s infinite alternate; }
+  @keyframes glow { from { filter: brightness(1) } to { filter: brightness(1.4) } }
+  .arena { position: relative; display: flex; justify-content: center; }
+  .boss3d { width: min(100%, 340px); height: clamp(250px, 42vh, 380px); overflow: hidden; touch-action: manipulation; cursor: pointer;
+            background: url(boss.webp) center/contain no-repeat; }
+  .boss3d:has(canvas) { background: none; }
+  .boss3d canvas { display: block; width: 100%; height: 100%; pointer-events: none; }
+  .speech { position: absolute; top: 4px; right: 0; max-width: 230px; background: #fff; border: 2px solid #d2a778; border-radius: 16px; padding: 8px 12px; font-weight: 800; font-size: 13px; line-height: 1.35; box-shadow: 0 6px 14px rgba(120,80,40,.18); }
+  .combo { position: absolute; top: 6px; left: 0; background: linear-gradient(135deg, #dc2626, #991b1b); color: #fff; border-radius: 12px; padding: 4px 12px; font-weight: 900; transition: transform .1s; }
+  .combo.bump { transform: scale(1.18); }
+  .name { text-align: center; font-weight: 900; margin-top: 6px; }
+  .float { position: absolute; pointer-events: none; font-weight: 900; font-size: 20px; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,.55), 0 0 2px #000; animation: up .8s ease-out forwards; white-space: nowrap; }
+  .float.crit { color: #fbbf24; font-size: 25px; }
+  @keyframes up { 0% { transform: translate(-50%,-30%) scale(.8); opacity: 1 } 100% { transform: translate(-50%,-190%) scale(1); opacity: 0 } }
+  .pop { position: absolute; pointer-events: none; font-size: 30px; animation: pop .7s ease-out forwards; }
+  @keyframes pop { 0% { transform: translate(-50%,-50%) scale(.6); opacity: 1 } 100% { transform: translate(-50%,-120%) scale(1.5) rotate(25deg); opacity: 0 } }
+  .tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; margin-top: 14px; }
+  .tool { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 8px; }
+  .tool .e { font-size: 26px; line-height: 1.1; }
+  .tool .n { font-size: 12px; }
+  .tool .cost { position: absolute; top: -9px; right: -4px; background: #f59e0b; color: #1f1603; border-radius: 999px; font-size: 11px; font-weight: 900; padding: 1px 8px; box-shadow: 0 2px 5px rgba(0,0,0,.3); }
+  .tool.broke:not(.ult) { opacity: .45; }
+  .tool.broke:not(.ult) .cost { background: #ef4444; color: #fff; }
+  .tool.sel { background: linear-gradient(#ffe2a8, #ffc46b); border-color: #c2410c; transform: translateY(-4px); }
+  .tool.ult { background: linear-gradient(#ffd9d2, #ffb0a2); border-color: #e0614d; opacity: .5; }
+  .tool.ult.ready { opacity: 1; animation: ult .7s infinite alternate; }
+  @keyframes ult { from { transform: translateY(0) } to { transform: translateY(-5px) } }
+  .tip { text-align: center; font-size: 13px; margin: 10px 0 0; color: #7a5638; }
+  .ko { position: absolute; inset: 0; background: rgba(255, 244, 224, .93); display: none; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; padding: 24px; z-index: 5; }
+  .ko.show { display: flex; }
+  .ko h2 { margin: 0; font-size: 26px; }
+  .ko .reward { background: #fff1dc; border: 2px solid #d2a778; border-radius: 999px; padding: 6px 16px; font-weight: 900; color: #c2410c; }
+</style>
+<link rel="stylesheet" href="module-theme.css">
+<link rel="stylesheet" href="reward-effects.css">
+</head>
+<body>
+<main>
+  <div class="topbar">
+    
+    <span class="pill">⭐ 道具積分 <b id="bal">0</b></span>
+    <span class="pill">第 <b id="round">1</b> 任熱狗老闆</span>
+    <button class="gbtn" id="snd" type="button" aria-pressed="true">🔊 音效：開</button>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="bars">
+      <div class="bar-line"><span>熱狗威嚴</span><div class="track"><div class="fill hp" id="hpFill" style="width:100%"></div></div><b id="hpTxt">100%</b></div>
+      <div class="bar-line"><span>下班怒氣</span><div class="track"><div class="fill rage" id="rageFill" style="width:0"></div></div><b id="rageTxt">0%</b></div>
+    </div>
+    <div class="arena" id="arena">
+      <div class="combo" id="combo" style="visibility:hidden">0 COMBO</div>
+      <div class="speech" id="speech">這個案子很簡單吧？下班前給我。</div>
+      <div id="target" class="boss3d" role="button" tabindex="0" aria-label="點擊熱狗老闆出手"></div>
+    </div>
+    <div class="name" id="bossName">熱狗總監｜慣老闆</div>
+
+    <div class="tools" id="tools">
+      <button class="gbtn tool sel" data-w="coffee"><span class="cost">⭐1</span><span class="e">☕</span><span class="n">潑冰美式</span></button>
+      <button class="gbtn tool" data-w="slap"><span class="cost">⭐1</span><span class="e">🖐️</span><span class="n">甩巴掌</span></button>
+      <button class="gbtn tool" data-w="keyboard"><span class="cost">⭐2</span><span class="e">⌨️</span><span class="n">砸鍵盤</span></button>
+      <button class="gbtn tool" data-w="paper"><span class="cost">⭐2</span><span class="e">📄</span><span class="n">砸辭職信</span></button>
+      <button class="gbtn tool" data-w="binder"><span class="cost">⭐2</span><span class="e">📁</span><span class="n">厚卷宗</span></button>
+      <button class="gbtn tool ult" id="ult" data-w="ult"><span class="e">⚡</span><span class="n">準時下班</span></button>
+    </div>
+    <p class="tip">點道具立即使用。點熱狗可再次使用目前的道具。<span>（展示版：道具不扣積分）</span>必殺技靠怒氣。最高連擊 <b id="best">0</b>　累計 <b id="total">0</b></p>
+
+    <div class="ko" id="ko">
+      <h2>🌭 熱狗老闆徹底崩潰投降！</h2>
+      <p id="koQuote"></p>
+      <div class="reward" id="koReward"></div>
+      <button class="gbtn" id="revive" type="button">換一個新熱狗，繼續下一回合</button>
+    </div>
+  </div>
+</main>
+<script src="reward-effects.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const COST = { coffee: 1, slap: 1, keyboard: 2, paper: 2, binder: 2 };
+const TOOLS = {
+  coffee:   { dmg: 8,  rage: 10, e: "☕", words: ["整杯潑下去！", "冰美式洗臉！", "醒醒吧！"] },
+  slap:     { dmg: 7,  rage: 9,  words: ["啪！", "臉腫了！", "反手巴掌！"] },
+  keyboard: { dmg: 12, rage: 12, e: "⌨️", words: ["鍵帽亂飛！", "ESC！", "自己寫 Code！"] },
+  paper:    { dmg: 9,  rage: 11, e: "📄", words: ["我不幹了！", "辭職信！", "勞基法見！"] },
+  binder:   { dmg: 11, rage: 11, e: "📁", words: ["重擊！", "專案退件！", "自己改簡報！"] },
+};
+const NAMES = ["熱狗總監｜慣老闆", "芥末董事長｜畫大餅專員", "番茄醬經理｜週五五點開會", "洋蔥副總｜已讀不回大師", "起司執行長｜共體時艱"];
+const IDLE = ["這個案子很簡單吧？下班前給我。", "大家要共體時艱，年終明年再討論。", "我們公司就像一家人，別計較加班費。", "週末有空的話順便看一下群組訊息。", "我不是在畫大餅，這是公司的願景。"];
+const HURT = ["哎唷！不要打臉！", "別打了！加班費雙倍算給你行不行！", "住手！這已經構成職場暴力了！", "冷靜一點，我們可以談加薪！", "我的西裝背心！這件要一萬二啊！"];
+const KO = ["別打了！今年年終加倍，明天全公司放假！", "我錯了！以後五點半準時關燈趕大家下班！", "投降投降！全員加薪 30%，再也不畫大餅了！"];
+const TITLES = ["冰美式洗禮大師", "背心終結者", "準時下班捍衛者", "鍵盤物理戰神", "職場正義執行官"];
+const pick = a => a[Math.floor(Math.random() * a.length)];
+
+let st = { balance: 0, empId: "", hp: 100, maxHp: 100, rage: 0, combo: 0, round: 1, tool: "coffee", ko: false, sound: true };
+let stats = { best: 0, total: 0 };
+try { stats = JSON.parse(localStorage.hotdogStats) || stats; } catch {}
+let comboTimer = null, ac = null;
+const target = $("target"), arena = $("arena"), stage = $("stage");
+
+function say(t) { $("speech").textContent = t; }
+function hud() {
+  $("bal").textContent = st.practice ? "練習" : st.unlimited ? "不限" : st.balance.toLocaleString();
+  $("round").textContent = st.round;
+  const hp = Math.max(0, Math.round(st.hp / st.maxHp * 100)), rg = Math.min(100, Math.round(st.rage));
+  $("hpFill").style.width = hp + "%"; $("hpTxt").textContent = hp + "%";
+  $("rageFill").style.width = rg + "%"; $("rageTxt").textContent = rg + "%";
+  $("rageFill").classList.toggle("full", rg >= 100);
+  $("ult").classList.toggle("ready", rg >= 100);
+  document.querySelectorAll(".tool[data-w]:not(.ult)").forEach(b => b.classList.toggle("broke", !st.unlimited && (COST[b.dataset.w] || 0) > st.balance));
+  $("best").textContent = stats.best; $("total").textContent = stats.total;
+}
+async function playSound(tool) {
+  if (!st.sound) return;
+  try {
+    ac ??= new (window.AudioContext || window.webkitAudioContext)();
+    await ac.resume();
+    if (st.sound) playRewardSound(ac, tool);
+  } catch {
+    $("snd").title = "瀏覽器無法啟動音效";
+  }
+}
+function spawn(cls, text, x, y) {
+  const el = document.createElement("span"); el.className = cls; el.textContent = text;
+  el.style.left = x + "px"; el.style.top = y + "px"; arena.append(el); setTimeout(() => el.remove(), 900);
+}
+function shake() { stage.classList.remove("shake"); void stage.offsetWidth; stage.classList.add("shake"); }
+function bump() {
+  st.combo++; stats.total++; stats.best = Math.max(stats.best, st.combo);
+  try { localStorage.hotdogStats = JSON.stringify(stats); } catch {}
+  const c = $("combo"); c.textContent = st.combo + " COMBO"; c.style.visibility = "visible"; c.classList.add("bump");
+  setTimeout(() => c.classList.remove("bump"), 100);
+  clearTimeout(comboTimer); comboTimer = setTimeout(() => { st.combo = 0; c.style.visibility = "hidden"; }, 1700);
+}
+
+function hit(ev) {
+  if (st.ko) return;
+  const w = TOOLS[st.tool];
+  if (!payFor(st.tool)) return;
+  const r = arena.getBoundingClientRect();
+  const x = ev && ev.clientX != null ? ev.clientX - r.left : r.width / 2, y = ev && ev.clientY != null ? ev.clientY - r.top : r.height / 2;
+  const crit = Math.random() < .2, dmg = Math.round(w.dmg * (crit ? 1.5 : 1));
+  st.hp = Math.max(0, st.hp - dmg); st.rage = Math.min(100, st.rage + w.rage);
+  bump(); shake(); void playSound(st.tool);
+  target.react?.(st.tool);
+  playRewardEffect(arena, target, st.tool);
+  spawn("float" + (crit ? " crit" : ""), `${pick(w.words)} -${dmg}`, x, y - 10);
+  say(pick(HURT)); hud();
+  if (st.hp <= 0) knockOut();
+}
+function ultimate() {
+  if (st.ko || st.rage < 100) return;
+  st.rage = 0; st.hp = Math.max(0, st.hp - 45); bump(); st.combo += 5; shake(); void playSound("ult");
+  target.react?.("ult");
+  playRewardEffect(arena, target, "ult");
+  const r = arena.getBoundingClientRect();
+  for (let i = 0; i < 6; i++) setTimeout(() => spawn("pop", pick(["☕", "📄", "⚡"]), r.width * (.25 + Math.random() * .5), r.height * (.3 + Math.random() * .4)), i * 70);
+  spawn("float crit", "⚡ 準時下班！-45", r.width / 2, r.height * .3);
+  say("啊！！六點整了別再潑了！我的西裝跟年終都給你！！"); hud();
+  if (st.hp <= 0) knockOut();
+}
+function knockOut() {
+  st.ko = true; const q = pick(KO); say(q);
+  $("koQuote").textContent = `「${q}」`; $("koReward").textContent = "獲得稱號：" + TITLES[(st.round - 1) % TITLES.length];
+  setTimeout(() => $("ko").classList.add("show"), 450);
+}
+$("revive").onclick = () => {
+  st.round++; st.maxHp = 100 + (st.round - 1) * 20; st.hp = st.maxHp; st.ko = false; st.rage = 0;
+  $("ko").classList.remove("show"); $("bossName").textContent = NAMES[(st.round - 1) % NAMES.length];
+  say(`我是新來的 ${$("bossName").textContent.split("｜")[0]}，今天繼續加班！`); hud();
+};
+target.addEventListener("click", hit);
+target.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); hit(e); } });
+document.querySelectorAll(".tool[data-w]").forEach(b => b.onclick = () => {
+  if (b.dataset.w === "ult") return ultimate();
+  st.tool = b.dataset.w; document.querySelectorAll(".tool").forEach(x => x.classList.toggle("sel", x === b));
+  hit();
+});
+$("snd").onclick = e => {
+  st.sound = !st.sound;
+  e.currentTarget.textContent = st.sound ? "🔊 音效：開" : "🔈 音效：關";
+  e.currentTarget.setAttribute("aria-pressed", String(st.sound));
+};
+setInterval(() => { if (!st.ko && st.combo === 0) say(pick(IDLE)); }, 6500);
+
+// ===== 道具積分：完成工作賺、出手花（批次回報伺服器）=====
+const pending = {};
+let flushTimer = null, lastBroke = 0;
+const pendingCost = () => Object.entries(pending).reduce((a, [w, n]) => a + (COST[w] || 0) * n, 0);
+function payFor(w) {
+  if (!(w in COST) || st.unlimited) return true;      // 超級管理員：不扣任何人的點數
+  if (!st.empId) { say("這個帳號沒有連結員工，沒有道具積分可以出手。"); return false; }
+  if (st.balance < COST[w]) {
+    if (Date.now() - lastBroke > 1500) { lastBroke = Date.now(); say("積分用完了！回去把工作做完、填好實際工時再來。"); spawn("float crit", "⭐ 積分不足", arena.clientWidth / 2, arena.clientHeight / 2); }
+    return false;
+  }
+  st.balance -= COST[w]; pending[w] = (pending[w] || 0) + 1;
+  clearTimeout(flushTimer); flushTimer = setTimeout(flush, 700);
+  return true;
+}
+async function flush() {
+  const batch = Object.entries(pending).filter(([, n]) => n > 0);
+  for (const [w] of batch) delete pending[w];
+  for (const [weapon, count] of batch) {
+    try {
+      const r = await fetch("/boss/spend", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ emp_id: st.empId, weapon, count }) });
+      if (r.ok) st.balance = (await r.json()).balance - pendingCost();
+    } catch {}
+  }
+  hud();
+}
+async function refreshWallet() {
+  if (st.unlimited || !st.empId || pendingCost() > 0) return;
+  try { const r = await fetch("/boss/wallet?emp_id=" + encodeURIComponent(st.empId)); if (r.ok) { st.balance = (await r.json()).balance; hud(); } } catch {}
+}
+function initStaff() {   // 展示版：沒有後端與帳號，道具不限量、不扣積分
+  st.practice = st.unlimited = true;
+  document.querySelectorAll(".tool .cost").forEach(badge => { badge.hidden = true; });
+  hud();
+}
+
+hud(); initStaff();
+</script>
+<script type="module" src="hotdog3d.js"></script>
+</body>
+</html>

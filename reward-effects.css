@@ -1,0 +1,152 @@
+.reward-effect {
+  --arrival: .22s;
+  position: absolute;
+  z-index: 2;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.reward-effect > span { display: block; position: absolute; top: 0; left: 0; }
+.reward-prop { font-size: clamp(46px, 7vw, 78px); line-height: 1; }
+.reward-mark {
+  color: var(--reward-color);
+  font-size: 23px;
+  font-weight: 900;
+  filter: drop-shadow(0 1px 2px #30140d99);
+  animation: reward-scatter .82s ease-out calc(var(--arrival) + var(--lag)) both;
+}
+.reward-caption {
+  left: 0;
+  color: #fff4d4;
+  font-size: clamp(24px, 5vw, 43px);
+  font-weight: 950;
+  line-height: 1.18;
+  white-space: nowrap;
+  -webkit-text-stroke: 1px #522014;
+  text-shadow: 2px 3px #672917, 0 0 13px var(--reward-color);
+  animation: reward-caption 1.05s ease-out var(--arrival) both;
+}
+.reward-ring {
+  width: 100px;
+  height: 100px;
+  border: 5px solid var(--reward-color);
+  border-radius: 50%;
+  box-shadow: inset 0 0 14px #fff8dc, 0 0 22px var(--reward-color);
+  animation: reward-ring .62s ease-out var(--arrival) both;
+}
+.reward-coffee .reward-prop {
+  width: 49px;
+  height: 70px;
+  border: 3px solid #fff7de;
+  border-radius: 4px 4px 15px 15px;
+  font-size: 0;
+  background: linear-gradient(#fff8dd 0 15%, #af7147 16% 27%, #593322 28% 100%);
+  animation: coffee-pour .8s ease-in-out both;
+}
+.reward-coffee .reward-mark {
+  width: 13px;
+  height: 21px;
+  border-radius: 50% 50% 65% 45%;
+  background: radial-gradient(at 30% 25%, #c18357, var(--reward-color) 58%);
+}
+.coffee-spill {
+  width: 126px;
+  height: 75px;
+  border-radius: 49% 43% 58% 39%;
+  background: radial-gradient(at 30% 22%, #bf8557, #713d20 43%, #492414 85%);
+  box-shadow: 31px 31px 0 -24px #69391e, -32px 30px 0 -25px #8a4e29;
+  animation: coffee-drip 1.42s ease-out var(--arrival) both;
+}
+.reward-slap .reward-prop { animation: slap-sweep .51s ease-out both; }
+.reward-slap .reward-ring { width: 170px; height: 51px; border-radius: 20% 90%; }
+.reward-keyboard { --arrival: .28s; }
+.reward-keyboard .reward-prop { animation: keyboard-tumble .72s ease-in both; }
+.reward-keyboard .reward-mark { font-family: monospace; color: #c4e4ff; }
+.reward-paper { --arrival: .13s; }
+.reward-paper .reward-prop { animation: paper-glide 1.13s ease-in-out both; }
+.reward-paper .reward-mark { animation-name: paper-flutter; }
+.reward-paper .reward-ring { display: none; }
+.reward-binder { --arrival: .33s; }
+.reward-binder .reward-prop { animation: binder-drop .74s cubic-bezier(.59,.05,.95,.85) both; }
+.reward-binder .reward-ring { width: 140px; height: 55px; top: 52px; }
+.reward-ult { --arrival: .24s; }
+.reward-ult .reward-prop { animation: clock-out 1.35s ease-out both; }
+.reward-ult .reward-ring { border-style: double; border-width: 9px; }
+.reward-ult .reward-mark { font-size: 29px; }
+@keyframes reward-scatter {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.3); }
+  16% { opacity: 1; }
+  74% { opacity: .95; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--spin)) scale(.6); }
+}
+@keyframes reward-ring {
+  0% { transform: translate(-50%,-50%) scale(.25); opacity: .8; }
+  100% { transform: translate(-50%,-50%) scale(2.4); opacity: 0; }
+}
+@keyframes reward-caption {
+  0% { opacity: 0; transform: translate(-50%,-85%) scale(.42); }
+  24% { opacity: 1; transform: translate(-50%,-145%) rotate(-9deg) scale(1.12); }
+  65% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%,-210%) rotate(3deg) scale(.96); }
+}
+@keyframes coffee-pour {
+  0% { opacity: 0; transform: translate(132px,-115px) rotate(20deg); }
+  29% { opacity: 1; transform: translate(25px,-82px) rotate(-62deg); }
+  72% { opacity: 1; transform: translate(6px,-82px) rotate(-125deg); }
+  100% { opacity: 0; transform: translate(-28px,-15px) rotate(-170deg); }
+}
+@keyframes coffee-drip {
+  0% { opacity: 0; transform: translate(-50%,-54%) scale(.09); }
+  19% { opacity: .95; transform: translate(-50%,-50%) scale(1.04,.82) rotate(-7deg); }
+  72% { opacity: .85; transform: translate(-50%,-20%) scale(.88,1.12); }
+  100% { opacity: 0; transform: translate(-50%,13%) scale(.7,1.25); }
+}
+@keyframes slap-sweep {
+  0% { opacity: 0; transform: translate(-190px,-24px) rotate(-32deg) scale(1.38); }
+  30% { opacity: 1; }
+  53% { opacity: 1; transform: translate(-52%,-55%) rotate(22deg) scale(1.25); }
+  100% { opacity: 0; transform: translate(98px,-31px) rotate(61deg) scale(.75); }
+}
+@keyframes keyboard-tumble {
+  0% { opacity: 0; transform: translate(137px,-125px) rotate(85deg) scale(.7); }
+  37% { opacity: 1; transform: translate(-45%,-70%) rotate(-25deg); }
+  64% { opacity: 1; transform: translate(-65%,-14px) rotate(8deg); }
+  100% { opacity: 0; transform: translate(-120px,115px) rotate(-130deg) scale(.6); }
+}
+@keyframes paper-glide {
+  0% { opacity: 0; transform: translate(-165px,12px) rotate(-48deg); }
+  29% { opacity: 1; transform: translate(-69%,-80%) rotate(20deg); }
+  62% { opacity: .95; transform: translate(52px,-92px) rotate(-27deg); }
+  100% { opacity: 0; transform: translate(137px,78px) rotate(58deg) scale(.68); }
+}
+@keyframes paper-flutter {
+  0% { opacity: 0; transform: translate(-50%,-30%) rotate(-40deg); }
+  31% { opacity: .95; transform: translate(var(--dx),calc(var(--dy) - 50px)) rotate(65deg); }
+  100% { opacity: 0; transform: translate(calc(var(--dx) * 1.22),calc(var(--dy) + 85px)) rotate(var(--spin)); }
+}
+@keyframes binder-drop {
+  0% { opacity: 0; transform: translate(-50%,-180px) scale(1.28); }
+  25% { opacity: 1; }
+  59% { opacity: 1; transform: translate(-50%,-10%) scale(1.21,.8); }
+  75% { transform: translate(-45%,-77%) scale(.94) rotate(-13deg); }
+  100% { opacity: 0; transform: translate(20px,83px) rotate(30deg); }
+}
+@keyframes clock-out {
+  0% { opacity: 0; transform: translate(-50%,-20%) rotate(-25deg) scale(.5); }
+  23% { opacity: 1; transform: translate(-50%,-65%) rotate(13deg) scale(1.42); }
+  55% { opacity: 1; transform: translate(-50%,-69%) rotate(0deg) scale(1.19); }
+  100% { opacity: 0; transform: translate(-50%,-145%) scale(1.05); }
+}
+@keyframes reward-fade {
+  0%,100% { opacity: 0; }
+  35%,65% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reward-effect .reward-prop,.reward-effect .reward-caption {
+    transform: translate(-50%,-50%);
+    animation: reward-fade .65s linear both;
+  }
+  .reward-effect .reward-caption { transform: translate(-50%,-155%); }
+  .reward-effect .reward-ring,.reward-effect .reward-mark,.reward-effect .coffee-spill { display: none; }
+  .stage.shake { animation: none; }
+}

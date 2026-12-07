@@ -1,0 +1,143 @@
+:root {
+  color-scheme: light;
+  --bg: #f3dac0;
+  --card: #fff5e3;
+  --ink: #4b281e;
+  --muted: #704c3d;
+  --line: #d9aa79;
+  --brand: #8e3727;
+  --brand-ink: #fff5df;
+  --ok: #326346;
+  --warn: #865014;
+  --bad: #a02a1f;
+  --p1: #a02a1f;
+  --p2: #87500d;
+  --p3: #635044;
+  --checkered: repeating-conic-gradient(#734231 0 25%, #ffe1b7 0 50%) 0 0 / 34px 34px;
+}
+body {
+  min-height: 100vh;
+  font: 16px/1.55 system-ui, "Microsoft JhengHei", sans-serif;
+  background: linear-gradient(#55211328, #68271370), url(/static/character/diner-scene.webp) center 42% / cover fixed, #b4684d;
+}
+body > header {
+  color: #fff0d6;
+  border-bottom: 5px solid #ecaa58;
+  background: linear-gradient(160deg, #963729, #56271f);
+  box-shadow: 0 4px 15px #49221960;
+}
+header .in { padding: 12px 18px; gap: 8px 15px; }
+header .diner-wordmark {
+  padding: 6px 12px;
+  color: #fff1d8;
+  font: italic 900 clamp(20px, 3vw, 31px)/1 Georgia, serif;
+  text-decoration: none;
+  text-shadow: 1px 2px #6b261b;
+  border: 2px solid #f5be75;
+  border-radius: 15px;
+  background: #aa4332;
+}
+header a, header nav a, header .sub { color: #fff4df; }
+header nav a {
+  font-size: 14px;
+  border-radius: 999px;
+  background: #fff0d215;
+  border: 1px solid #f5c88755;
+}
+header nav a:hover, header nav a.on { background: #ffe1a4; color: #4b281e; }
+header .tag { background: #ffedc9; }
+body > main { padding: 18px 18px 40px; }
+body > main a { color: #843826; }
+body > main .card,
+body > main .chartcard, body > main .kpi, body > main .desk-intro {
+  background-color: var(--card);
+  border: 2px solid #e4b685;
+  border-radius: 17px;
+  box-shadow: 0 3px 0 #8d513336, 0 8px 22px #4d240f20;
+}
+body > main .desk-intro { background-color: #783025; }
+body > main .desk-intro a { color: inherit; }
+body > main .desk-intro nav a { color: var(--ink); }
+body > main .card h2 { font-size: 1.15rem; }
+body > main input, body > main textarea, body > main select {
+  color: var(--ink);
+  border-color: #ba8c65;
+  font: inherit;
+}
+body > main button:not(.step), body > header button {
+  background: linear-gradient(#fff6df, #ffe2ae);
+  border: 1px solid #be824a;
+  border-radius: 11px;
+  box-shadow: 0 2px 0 #b1764d4a;
+  color: #542a20;
+}
+body > main button:hover:not(:disabled), body > header button:hover { filter: brightness(.96); }
+body > main button.primary, body > main .tabs button.on, body > main .desk button, .desk button {
+  color: #fff3da;
+  border-color: #8f3b2a;
+  background: linear-gradient(#a54c37, #833428);
+  font-weight: 750;
+}
+body > main button.danger { color: #8e291b; }
+:focus-visible { outline: 3px solid #9c4d22; outline-offset: 3px; }
+.diner-module-banner {
+  isolation: isolate;
+  position: relative;
+  min-height: 69px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 8px 108px 14px 14px;
+  overflow: hidden;
+  margin: 0 0 16px;
+  color: #fff4d9;
+  border: 3px solid #ffc177;
+  border-radius: 23px;
+  background: linear-gradient(110deg, #7f3427 0 55%, #7f3427b3 75%, #55272155),
+    url(/static/character/diner-scene.webp) center 23% / cover, #7f3427;
+  box-shadow: 0 4px 0 #783925, 0 9px 20px #43271c42;
+}
+.diner-module-banner::after { content: ""; position: absolute; inset: auto 0 0; height: 7px; background: var(--checkered); }
+.module-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 56px;
+  width: 56px;
+  height: 56px;
+  border-radius: 46% 50% 42% 42%;
+  background: #ffe5b1;
+  border: 2px solid #eebe75;
+  box-shadow: 0 2px 0 #48241970;
+  font-size: 1.7rem;
+}
+.diner-module-banner h1 { font-size: clamp(1.15rem, 3vw, 1.7rem); line-height: 1.15; margin: 0 0 4px; }
+.diner-module-banner p { margin: 0; color: #fff2d5; }
+.module-mascot {
+  position: absolute;
+  inset: 0 0 12px auto;
+  width: 120px;
+  background: url(/static/character/diner-scene.webp) -136px -18px / 372px 209px no-repeat;
+  mask-image: linear-gradient(90deg, transparent, #000 25%, #000 90%);
+}
+.embedded-module body { background: #f4dfbf; }
+.embedded-module main { padding: 14px clamp(8px, 2vw, 22px) 26px; }
+body > header .diner-module-banner { margin: 0; border: 0; border-radius: 0; box-shadow: none; }
+body > header > nav { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 18px; }
+body > header > nav a { padding: 5px 12px; }
+.embedded-module .desk-intro nav { display: none; }
+body > main .desk-intro { padding: 0; margin: 0; border: 0; background: none; box-shadow: none; }
+.login-page { background: linear-gradient(#59241a38, #4d210d92), url(/static/character/diner-scene.webp) center / cover, #9b492e; }
+.login-page .box {
+  border: 3px solid #f8bf73;
+  padding-top: 24px;
+  box-shadow: 0 6px 0 #743a27, 0 18px 42px #632b1ac9;
+}
+.login-page h1 { color: #8d392b; font-family: Georgia, "Microsoft JhengHei", serif; }
+.login-page .box button { background: linear-gradient(#a84a37,#843428); border-color: #843428; box-shadow: 0 4px 0 #5f271e; color: #fff1da; }
+@media (max-width: 560px) {
+  body > main { padding: 12px 9px 32px; }
+  .diner-module-banner { padding: 7px 68px 12px 10px; gap: 8px; }
+  .module-icon { flex-basis: 43px; width: 43px; height: 43px; font-size: 1.25rem; }
+  .module-mascot { width: 67px; background-position: -184px -25px; }
+  .diner-module-banner p { font-size: .85rem; }
+}
